@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>สุ่มสายรหัส CPE39</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600;700&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a; --bg2:#121a30; --card:#161f3a;
+  --ink:#eef2ff; --muted:#8a96bd;
+  --gold:#ffcb57; --gold2:#ff9d42;
+  --cyan:#46e0d0; --pink:#ff6b9d; --violet:#9d7bff;
+  --line:rgba(255,255,255,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Bai Jamjuree',sans-serif;
+  background:radial-gradient(1200px 800px at 50% -10%,#1c2645 0,var(--bg) 60%);
+  color:var(--ink);min-height:100dvh;overflow-x:hidden;
+  display:flex;flex-direction:column;align-items:center;
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars span{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.5;animation:tw 3s infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}
+
+header{text-align:center;padding:26px 16px 8px;z-index:2}
+.eyebrow{font-family:'Chakra Petch';letter-spacing:.32em;font-size:12px;color:var(--cyan);text-transform:uppercase}
+h1{font-family:'Chakra Petch';font-weight:700;font-size:30px;line-height:1.1;margin-top:6px;
+   background:linear-gradient(100deg,var(--gold),var(--gold2) 60%,var(--pink));
+   -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:13px;margin-top:8px}
+
+.counter{display:flex;gap:18px;justify-content:center;margin:14px 0 4px;z-index:2}
+.counter div{font-family:'Chakra Petch';font-size:12px;color:var(--muted)}
+.counter b{display:block;font-size:22px;color:var(--ink);font-weight:700}
+.counter .rem b{color:var(--gold)}
+
+main{width:100%;max-width:520px;padding:14px 16px 40px;z-index:2;flex:1;display:flex;flex-direction:column}
+
+/* Slot machine reel */
+.stage{position:relative;margin:10px 0 22px;min-height:230px;display:flex;align-items:center;justify-content:center}
+.reel-wrap{width:100%;height:200px;border-radius:24px;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,var(--bg2),var(--card));
+  border:1px solid var(--line);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.03)}
+.reel-wrap::before,.reel-wrap::after{content:'';position:absolute;left:0;right:0;height:60px;z-index:3;pointer-events:none}
+.reel-wrap::before{top:0;background:linear-gradient(180deg,var(--card),transparent)}
+.reel-wrap::after{bottom:0;background:linear-gradient(0deg,var(--card),transparent)}
+.center-line{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);height:64px;
+  border:2px solid var(--gold);border-radius:14px;z-index:4;pointer-events:none;
+  box-shadow:0 0 24px rgba(255,203,87,.35);opacity:0;transition:opacity .3s}
+.reel{position:absolute;left:0;right:0;top:0;will-change:transform}
+.slot{height:64px;display:flex;align-items:center;justify-content:center;font-family:'Chakra Petch';
+  font-weight:700;font-size:24px;color:var(--ink);padding:0 16px;text-align:center}
+.idle-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:6px;z-index:5;text-align:center;padding:20px}
+.idle-msg .big{font-family:'Chakra Petch';font-size:20px;color:var(--gold)}
+.idle-msg .small{font-size:13px;color:var(--muted)}
+
+.btn{display:block;width:100%;border:0;cursor:pointer;font-family:'Chakra Petch';font-weight:700;
+  font-size:18px;padding:18px;border-radius:18px;color:#1a1205;
+  background:linear-gradient(100deg,var(--gold),var(--gold2));
+  box-shadow:0 12px 30px rgba(255,157,66,.35);transition:transform .12s,box-shadow .12s,opacity .2s}
+.btn:active{transform:translateY(2px) scale(.99)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);
+  box-shadow:none;font-size:14px;padding:13px;margin-top:10px}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions .btn{margin-top:0}
+.btn.export{font-size:15px;padding:15px;
+  background:linear-gradient(100deg,var(--cyan),#33b6c9);color:#062024;
+  box-shadow:0 10px 26px rgba(70,224,208,.28)}
+.btn.export.ghost{background:transparent;border:1px solid rgba(70,224,208,.35);
+  color:var(--cyan);box-shadow:none}
+.btn.export:disabled{opacity:.35;box-shadow:none}
+
+/* Result card */
+.result{margin-top:4px;opacity:0;transform:translateY(16px) scale(.97);
+  transition:opacity .5s,transform .5s;pointer-events:none}
+.result.show{opacity:1;transform:none;pointer-events:auto}
+.card{background:linear-gradient(165deg,var(--card),var(--bg2));border:1px solid var(--line);
+  border-radius:24px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.55);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:-40%;left:-30%;width:80%;height:80%;
+  background:radial-gradient(circle,rgba(157,123,255,.25),transparent 70%);pointer-events:none}
+.pairline{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;text-align:center}
+.who{font-family:'Chakra Petch';font-weight:700;font-size:20px}
+.who.nong{color:var(--cyan)} .who.phi{color:var(--gold)}
+.link{font-size:22px;color:var(--pink)}
+.role{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.2em;margin-bottom:2px}
+
+.photo{width:120px;height:120px;border-radius:18px;object-fit:cover;display:block;margin:16px auto 4px;
+  border:2px solid var(--gold);background:#0c1224}
+.photo-fallback{width:120px;height:120px;border-radius:18px;margin:16px auto 4px;display:flex;
+  align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  border:2px dashed var(--line);background:#0c1224;color:var(--muted);font-size:12px;text-align:center;padding:8px}
+
+.divider{height:1px;background:var(--line);margin:18px 0}
+.field{margin:12px 0}
+.field .label{font-family:'Chakra Petch';font-size:11px;letter-spacing:.18em;color:var(--cyan);
+  text-transform:uppercase;margin-bottom:5px}
+.field .val{font-size:15px;line-height:1.5;color:var(--ink);word-break:break-word}
+.field .val.muted{color:var(--muted)}
+.hintbox{background:rgba(255,203,87,.08);border:1px solid rgba(255,203,87,.25);border-radius:14px;padding:14px}
+.hintbox .label{color:var(--gold)}
+.hintbox .val{font-family:'Chakra Petch';font-weight:600;font-size:16px}
+.tag{display:inline-block;background:rgba(255,107,157,.15);color:var(--pink);border:1px solid rgba(255,107,157,.3);
+  border-radius:999px;padding:3px 12px;font-size:13px;margin-top:4px}
+.tag.ok{background:rgba(70,224,208,.12);color:var(--cyan);border-color:rgba(70,224,208,.3)}
+
+.donebox{text-align:center;padding:40px 20px}
+.donebox .em{font-size:42px}
+.donebox h2{font-family:'Chakra Petch';color:var(--gold);margin:10px 0;font-size:24px}
+.donebox p{color:var(--muted);font-size:14px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px 20px;
+  border-radius:14px;font-size:14px;z-index:50;transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+
+@media (prefers-reduced-motion:reduce){
+  .reel{transition:none!important}.stars span{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<header>
+  <div class="eyebrow">CPE39 · Senior–Junior</div>
+  <h1>สุ่มจับสายรหัส</h1>
+  <div class="sub">กดสุ่มทีละคน · ลุ้นว่าน้องคนนี้จะได้พี่รหัสคนไหน</div>
+</header>
+
+<div class="counter">
+  <div>น้องทั้งหมด<b id="cTotal">0</b></div>
+  <div>จับคู่แล้ว<b id="cDone">0</b></div>
+  <div class="rem">เหลือ<b id="cRem">0</b></div>
+</div>
+
+<main>
+  <div class="stage">
+    <div class="reel-wrap">
+      <div class="center-line" id="centerLine"></div>
+      <div class="reel" id="reel"></div>
+      <div class="idle-msg" id="idleMsg">
+        <div class="big">พร้อมแล้ว!</div>
+        <div class="small">กดปุ่มด้านล่างเพื่อสุ่มน้องคนถัดไป</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" id="drawBtn">🎲 สุ่มน้องคนถัดไป</button>
+
+  <div class="result" id="result"></div>
+
+  <div class="actions">
+    <button class="btn export" id="xlsxBtn" disabled>⬇️ ดาวน์โหลด Excel</button>
+    <button class="btn export ghost" id="csvBtn" disabled>ดาวน์โหลด CSV</button>
+  </div>
+  <button class="btn ghost" id="resetBtn">เริ่มสุ่มใหม่ทั้งหมด</button>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+const DATA = {"nong": [{"nick": "กานต์", "full": "กานต์สิรี สูทกวาทิน", "first": "กานต์สิรี", "contact": "kkxannn (ig)", "msg": "หนูชอบกินนมสด มาการองที่ในกล่องมีอยู่สามชิ้น (ในเซเว่น)", "photo": "https://drive.google.com/open?id=1SIRX77PVvEbMSGv2bcr_-fxGJkELbAeP", "food": "ไม่มี"}, {"nick": "กำปั้น", "full": "นายสิปปกร รัตนธน", "first": "สิปปกร", "contact": "kam._.pan (IG)", "msg": "น้องกำปั้น", "photo": "https://drive.google.com/open?id=1PGhIP2Zj0_kHvO65Z3R3lvVzWi9twIPB", "food": "กุ้ง"}, {"nick": "ข่าน", "full": "จักรพรรดิ ร่อนเเก้ว", "first": "จักรพรรดิ", "contact": "j_kk_p_t", "msg": "สวัสดีครับ😊", "photo": "https://drive.google.com/open?id=14RCbuXkuWpjJGEe_UoX3wxH2b1s0uVW4", "food": "ไม่มี"}, {"nick": "ไข่ตุ๋น", "full": "ธนกร สวนสันต์", "first": "ธนกร", "contact": "tanakorn.suansan (IG)", "msg": "ชอบกินทุกอย่างคับ", "photo": "https://drive.google.com/open?id=14LGkLYciMkkQLMhg5Nu6pMRIH_ve0Yu9", "food": "ไม่มี"}, {"nick": "จันทร์เจ้า", "full": "พลอยปภัส นิมิตบุญอนันต์", "first": "พลอยปภัส", "contact": "__ploypapat__ (IG)", "msg": "ชอบกินเยลลี่กับชาไทยยนยยยย", "photo": "https://drive.google.com/open?id=11ZGsSsVYw64BI72PAd1rt-dT_80BGtCT", "food": "ไม่มี"}, {"nick": "จุ้ย", "full": "เจนณรงค์ เหรียญเจริญศิริ", "first": "เจนณรงค์", "contact": "j_jxn9z", "msg": "เลี้ยงข้าวหน่อยคับ (ตอนนี้ผมหัวเกรียนน่ะคับเผื่อหาผมไม่เจอ)", "photo": "https://drive.google.com/open?id=130hPPQzg4MFr74QfsZuUS7LKk30XZ44c", "food": "ไม่มี"}, {"nick": "เจแปน", "full": "ภัทรพล บุญเสริมส่ง", "first": "ภัทรพล", "contact": "Phattarapol Bunsermsong (FB)", "msg": "เป็นคนนิ่งๆ แต่ถ้าสนิทแล้วคุยเก่งมากครับ =>", "photo": "https://drive.google.com/open?id=1sm3i2CVdAjOvFrCnjcSR4tTx-CSWHn7e", "food": "ไม่มี"}, {"nick": "ชะเอม", "full": "สุชาวรีย์ บัวภา", "first": "สุชาวรีย์", "contact": "s.chzime(IG)", "msg": "🙏🙏🙏", "photo": "https://drive.google.com/open?id=1BruXb3xlU4wH5XYeyX1TU8XyKBlK1sfZ", "food": "ไม่มี"}, {"nick": "เชน", "full": "กานต์ติพัส ทวีภัทรพงศ์", "first": "กานต์ติพัส", "contact": "jkmdchain (IG)", "msg": "ขอ beng-beng ก็พอครับพี่", "photo": "https://drive.google.com/open?id=1J9p2TDax_jkR0UVe0oCZmLFzZT9lXzmk", "food": "อาหารรสเผ็ด"}, {"nick": "โชกุน", "full": "นารยดิษฐ์ นาคสวัสดิ์", "first": "นารยดิษฐ์", "contact": "Narayadit", "msg": "พี่ชอบ gundam ไหมครับ", "photo": "https://drive.google.com/open?id=192655sMpz6UvemzgMpF4DL3uvUYLE3eq", "food": "ไม่มี"}, {"nick": "ไชโย", "full": "นันทชัยย์ ประโยชน์เจริญผล", "first": "นันทชัยย์", "contact": "ch41y0_ (IG)", "msg": "อะไรก็ได้ขอที่ไม่เป็นลิ้นจี่กับฟักทองพอครับ", "photo": "https://drive.google.com/open?id=17oFvv6KusNNVRH7xlHtHBrqbEU71CZxQ", "food": "ไม่มี"}, {"nick": "ซิน", "full": "มุฮ์ซิน หะยีหมัด", "first": "มุฮ์ซิน", "contact": "_muhsin_hj", "msg": "สงขลาพูดใต้", "photo": "https://drive.google.com/open?id=1kuA7A9RW49DZVCZgipDetc9ZAlXdN2Zc", "food": "ไม่มี"}, {"nick": "ต้นกล้า", "full": "วรา จตุรสถาพร", "first": "วรา", "contact": "tonkhla_.tnk (ig)", "msg": "ฝากตัวด้วยค้าบ", "photo": "https://drive.google.com/open?id=1YcDf7hgYm71uPJ_NLSJUCStWjKtpf6Fj", "food": "ไม่มี"}, {"nick": "ตังนั้ม", "full": "ณัฐพัชร์ ตั้งเวนิชเจริญสุข", "first": "ณัฐพัชร์", "contact": "na_nnum (IG)", "msg": "ถ้าชื่อเล่นของผมเรียกยากสามารถเรียกว่า นั้ม หรือ น้ำ ก็ได้ครับ", "photo": "https://drive.google.com/open?id=1tNktmbwWoVnYJNge1H4BbdqIsma0lk67", "food": "ไม่กินเผ็ด"}, {"nick": "ตันตั้น", "full": "พสิษฐ์ วารุณี", "first": "พสิษฐ์", "contact": "t_ton.p(IG)", "msg": "ผมชอบกินเยลลี่มากกก", "photo": "https://drive.google.com/open?id=1BmMf2Y4-8GD1R_ZPFvwEorC8U66rybQ7", "food": "ไม่มี"}, {"nick": "เต", "full": "เตชินท์ ชามาตย์", "first": "เตชินท์", "contact": "techa_kung (IG)", "msg": "กินของหวานได้หมดค้าบ อยากเจอพี่รหัสล่ะคับบบ", "photo": "https://drive.google.com/open?id=1YCjtTHwTUY-G6aCdsnK_u4riCy6R55od", "food": "ไม่ชอบกินผัก </3"}, {"nick": "ทรอมโบน", "full": "อัฑฒรัช คุณรัตนปราการ", "first": "อัฑฒรัช", "contact": "tromboneeeeee(ig)", "msg": "น้องทรอมโบนกินได้ทุกอย่างครับ😌", "photo": "https://drive.google.com/open?id=1B4PS9KYN65Q8DKn9s5bnh0Sljunx8QNM", "food": "ไม่มี"}, {"nick": "ไท", "full": "นายไท มุ่งสันติสุข", "first": "ไท", "contact": "thai.4_51 (ig)", "msg": "ชอบกินช็อกโกแลตกับสตรอเบอรี่", "photo": "https://drive.google.com/open?id=1ciGe8eBFduFANQBxB_Rl7m6mQcZtoRoB", "food": "ไม่กินของดิบกับทุเรียน"}, {"nick": "ธันวา", "full": "นายพิรพัฒน์ ตรีเดช", "first": "พิรพัฒน์", "contact": "pxrapat.tw(IG)", "msg": "ชอบกินโออิชิ ไอซ์เลมอนทีครับ เลี้ยงผมหน่อยขอขวดยักษ์ 🙇🏻", "photo": "https://drive.google.com/open?id=1vApn9RWmRVi_6lNcPP6DmKqmgojwzUB_", "food": "หัวกุ้ง"}, {"nick": "นาย", "full": "นิธิโชติ หิรัญรุ่งรัตน์", "first": "นิธิโชติ", "contact": "hirayrungratn ( IG)", "msg": "อันยอง คนนิจิวะ คับพี่รหัส ผมชอบดูรถแข่งนะค่าบบพอดีติ่ง max verstappen มาหลายปีแล้วคับบ ฝากตัวด้วยนะคับพี่", "photo": "https://drive.google.com/open?id=1UzEeccxV30yoV2onvPkUvhhJLXksG820", "food": "ไม่มี"}, {"nick": "ไนท์", "full": "ชโยฑิต นาสิงห์ขันธุ์", "first": "ชโยฑิต", "contact": "chayotit_nasingkun", "msg": "กินไรก้ได้ครับพี่ ขออร่อยๆ", "photo": "https://drive.google.com/open?id=1MPg1ntGWzgHq4J6-VJD-_j_KoOg8tY3D", "food": "ไม่มี"}, {"nick": "บอส", "full": "นายณฐภัทร์ พวงกุหลาบ", "first": "ณฐภัทร์", "contact": "BossyyssoB (IG)", "msg": "พี่ชื่ออะไรค้าบ", "photo": "https://drive.google.com/open?id=1-pHMYFA_cLJXo8F34xV5SyIHncapMVSZ", "food": "ไม่มี"}, {"nick": "บิ๊ก", "full": "ปฏิญญา ธัญญะเจริญ", "first": "ปฏิญญา", "contact": "big_patin(ig)", "msg": "ผมอาจจะไม่อยากกินน้ำหวานหรืออาหารบ้างอย่าง เพราะอาจจะคุมอาหาร😇", "photo": "https://drive.google.com/open?id=1tJXCWujiXC-MdqiuZniQMAVQ_1mgn5Sj", "food": "ไม่กินผักหรือผลไม้เลยสักชนิด"}, {"nick": "แบงค์", "full": "ภูมิอนันต์ นวลขาว", "first": "ภูมิอนันต์", "contact": "phxnu_.n (IG)", "msg": "กินไก่ให้หมดนะครับ เพราะไก่ที่หมดจาน ก็ดีกว่าการที่หมดใจ", "photo": "https://drive.google.com/open?id=1z0I_P7Pnfb4QX0l5GjTSJhsWlYjOmeVU", "food": "กุ้ง"}, {"nick": "ปราชญ์", "full": "นายณฐนนท์ เขื่อนทา", "first": "ณฐนนท์", "contact": "prach_nathanon", "msg": "สวัสดีครับ", "photo": "https://drive.google.com/open?id=119GOsBkOUNwS8Oy43IMJMhBuS6VyaILV", "food": "ไม่มี"}, {"nick": "ปราบ", "full": "จิรัฎฐ์ ฟูดุลยวัจนานนท์", "first": "จิรัฎฐ์", "contact": "d.defnotprabb", "msg": "อยากกินฮอตพอตแมนครับ รักฮอตพอตแมนครับ อยากเป็นสุลต่านฮอตพอตแมนครับ", "photo": "https://drive.google.com/open?id=1akpD4janyZebv7yED9Q6BYQaR1uvDZxD", "food": "ของชุบแป้งทอด"}, {"nick": "ปลื้ม", "full": "นายเอกวิชญ วทัญญู", "first": "เอกวิชญ", "contact": "akekawish (IG)", "msg": "อยากได้ตังครับ ขนมด้วยก็ดี", "photo": "https://drive.google.com/open?id=1aqCguhGujdSYQnxr6tw6ymmUdSjTuYNy", "food": "ไม่มี"}, {"nick": "ปลื้ม", "full": "ณัฐวุฒิ ปานม่วง", "first": "ณัฐวุฒิ", "contact": "whospluem", "msg": "ชอบกินบุฟเฟ่ครับ", "photo": "https://drive.google.com/open?id=1dpIOHO2Q8quaN3_6balWgozdWz2IKwzN", "food": "ไม่มี"}, {"nick": "ปัน", "full": "รณกร วงค์ลำดวน", "first": "รณกร", "contact": "pun.ngai", "msg": "อยากกินไก่kfc", "photo": "https://drive.google.com/open?id=1QX-5mpXlaKrA1DF8hsiSmkRtKNx_mmpz", "food": "ไม่มี"}, {"nick": "ปันปัน", "full": "ปารย์ กิตติวรากูล", "first": "ปารย์", "contact": "oooparnooo (LINE ID), n2xpunpun (Discord)", "msg": "ผมเป็นคนพูดน้อยนะครับ", "photo": "https://drive.google.com/open?id=1enjk6HLjr3_aZQX0eOA5NY77Wvrt86lS", "food": "ไม่มี"}, {"nick": "ปาย", "full": "นนทพร พูลสวัสดิ์กิติกูล", "first": "นนทพร", "contact": "paii123456", "msg": "อย่าแกล้งหนูเลย", "photo": "https://drive.google.com/open?id=1aXBDH0Rd7XF_RIkRD74uftItSUGFG2q1", "food": "ไม่มี"}, {"nick": "ปีเตอร์", "full": "ภากร เลิศสุกิจจา", "first": "ภากร", "contact": "__watashiwa._(IG)", "msg": "ผมชอบกินกล้วย กาแฟ ผลไม้ ละก็ชอบเล่นบาส พี่ไปเล่นกะผมมั้ย🤗", "photo": "https://drive.google.com/open?id=1RHtuZCtwHcO0p4066ViGzVZ_giZit6UQ", "food": "ไม่ค่อยกินของหวานยกเว้นไอติม"}, {"nick": "ปีโป้", "full": "ปุญญ์ บุตรสันติ์", "first": "ปุญญ์", "contact": "pipokung_ (IG)", "msg": "ชอบกินหมึกบด", "photo": "https://drive.google.com/open?id=1bkNRWHDze9jLTEsXBiLZQJdhjYpXOost", "food": "อิสลาม ไม่ทานหมู"}, {"nick": "ปูน", "full": "พลาธิป ตันธนกุล", "first": "พลาธิป", "contact": "quarter_t1me (IG)", "msg": ">.<", "photo": "https://drive.google.com/open?id=16drhQy7lxW-nYWJ2XbckBCkxH6yTN_8J", "food": "ไม่มี"}, {"nick": "โปรแกรม", "full": "โปรแกรม อนันตคุณูปกร", "first": "โปรแกรม", "contact": "gogetabluees (IG)", "msg": "-", "photo": "https://drive.google.com/open?id=1URu_jjLY1UcuWPPUZID8dVDoFH67Vbl-", "food": "ไม่มี"}, {"nick": "พาว", "full": "ภัทรานิษฐ์ ประกอบการ", "first": "ภัทรานิษฐ์", "contact": "Patttranis (IG)", "msg": "20+20+20+7 โอ้ยง่ายนิดเดียว อาจารย์คำตอบคือ67", "photo": "https://drive.google.com/open?id=1h4J2d7gSCMWet-n6fpAEI8eWqiH3XBrv", "food": "ไม่มี"}, {"nick": "พิณ", "full": "เพลงพิณ แสงสระศรี", "first": "เพลงพิณ", "contact": "_pin_pudding_ (IG)", "msg": "ชอบกินหนมกรอบๆหรือของไม่มีประโยชน์มากกก55555 ของหวานพายามลดอยู่ (แต่แอบให้มาก็ได้ ชอบๆๆ) ขอโทดที่พินเลือกกิน53636363 ไม่ต้องเป็นของแพง ให้ด้วยใจก็พอ🫰6️⃣7️⃣", "photo": "https://drive.google.com/open?id=1AGXhEvhLi-V55KHYRN0ww90PHOy3fj3x", "food": "ไม่กินผักผลไม้ ไม่กินเผ็ด"}, {"nick": "พู", "full": "พีรวิชญ์ รพีจรัสเรือง", "first": "พีรวิชญ์", "contact": "berrybear1t1e(ig)", "msg": "ชอบกินช็อกโกแลต", "photo": "https://drive.google.com/open?id=1a3HZe-UKt56_CqoDAtGUGcJkQcxm-pl0", "food": "ไม่มี"}, {"nick": "เพียว", "full": "ชนัดพล ขุนนะ", "first": "ชนัดพล", "contact": "chanutponn", "msg": "หิวครับ", "photo": "https://drive.google.com/open?id=1c0jdgg95iSndtEewIfKwKwW8pa_2MDs6", "food": "ไม่มี"}, {"nick": "ฟร้อง", "full": "ธนวัฒน์ สุขอัมพร", "first": "ธนวัฒน์", "contact": "fronktja_sakasong(IG)", "msg": "นมกล้วย นมสตอเบอรี่หรือช็อคโกแลต แต่ถ้าพี่ชายเติม claude หรือ codex ให้จะดีใจมากครัฟ", "photo": "https://drive.google.com/open?id=1iPietP5xOF3gV-k8Wxk-JCOec9oY0-Iw", "food": "ไม่มี"}, {"nick": "ฟีฟ่า", "full": "นายพีรวัฒน์ นาคสุข", "first": "พีรวัฒน์", "contact": "fifa_peerawat (IG)", "msg": "รักพี่รหัสครับ", "photo": "https://drive.google.com/open?id=1xkUbTE3QBHQe1kfpFwzgRyhg0ZPDgEF8", "food": "ไม่มี"}, {"nick": "ฟู่", "full": "ฐากร เจียรบริวาร", "first": "ฐากร", "contact": "fufu_jear", "msg": "ผมชอบเตะบอลคับ", "photo": "https://drive.google.com/open?id=1ZR0TBhIcCHcFodry7hQNIPes09PH8XMq", "food": "ไม่มี"}, {"nick": "เฟิร์ส", "full": "เศารยะ พงศ์สว่าง", "first": "เศารยะ", "contact": "whitechocmacchiato (discord)", "msg": "ผมคุยกับคนไม่เก่งอย่าดุมากนะครับ ผมชอบเล่นเกม ชอบโดรายากิเซเว่น ชอบเล่นแบตแต่เล่นโคตรกาก", "photo": "https://drive.google.com/open?id=1YomrbGLcGiT3KjM_c1Pfsw5oQwU6K1KM", "food": "ไม่มี"}, {"nick": "ภีม", "full": "ณัชภูมิระพี อินธิสุทธิ์", "first": "ณัชภูมิระพี", "contact": "pm_ncprp.exe", "msg": "ขอคำใบ้ง่ายๆไม่สับขาหลอกแบบสับโดดๆนะครับพี่รหัสสุดหล่อ ขอฝากเนื้อฝากตัวด้วยครับ🙇🏻🙇🏻🙇🏻", "photo": "https://drive.google.com/open?id=1S2p3cMTk47HLPHmpB1CVbW7DdVSX9Q8b", "food": "ไม่มี"}, {"nick": "มอส", "full": "ศุภพล แดงประทีป", "first": "ศุภพล", "contact": "jan17mq (IG)", "msg": "มาจากสุราษฎร์ตัวคนเดียวครับ Lonely มาก เมตตาคนใต้คนนี้ด้วยนะครับ🙇🏻‍♂️", "photo": "https://drive.google.com/open?id=17SpAqYnbDMuuDIN8_6Sbo4oOj672qcnw", "food": "ไม่มี"}, {"nick": "แม็ก", "full": "ธนพนธ์ อุดมกิจวณิชย์", "first": "ธนพนธ์", "contact": "maxfossss(IG)", "msg": "👍👍", "photo": "https://drive.google.com/open?id=11LU-tf2N_OQCf2VK8FnUd4ADgw6iuHD8", "food": "ไม่มี"}, {"nick": "โม", "full": "ฐากร", "first": "ฐากร", "contact": "uni_thakorn", "msg": "พาไปเล่นบรอดเกมหน่อย", "photo": "https://drive.google.com/open?id=12mcXu_RLMlZQbP2EdhQZ47MlZS0PIseC", "food": "ไม่มี"}, {"nick": "เรน", "full": "นายปวเรศ วิลัยธัญญา", "first": "ปวเรศ", "contact": "whileitsrein IG", "msg": "ชอบกิน เส้นคูนาฟากับพิชทาชิโอ้้้้้", "photo": "https://drive.google.com/open?id=1B42ZuZII-f57AJJQgmnr_lDLVq6Q4LB5", "food": "ไม่ทานผัก/กระเทียม"}, {"nick": "ว่าน", "full": "ปวริศ เมืองราช", "first": "ปวริศ", "contact": "wan.p_lc (ig)", "msg": "สวัสดี​คับ", "photo": "https://drive.google.com/open?id=1yPTqVAAqkOTS66ORTZIkXQyCZPZs3RvM", "food": "ไม่มี"}, {"nick": "สายไหม", "full": "ณัฏฐพรรณ โลณะปาลวงศ์", "first": "ณัฏฐพรรณ", "contact": "smsayhello (IG)", "msg": "อยากได้คำใบ้ง่ายง่าย 🤓", "photo": "https://drive.google.com/open?id=1hlaenzfa0sut37l3F9_3aKibbUOylrhO", "food": "ไม่ชอบชาบู หมูกระทะ ปิ้งย่าง เมนูเส้น แต่ถ้าจำเป็นจริง ๆ ก็กินได้ค่ะ y-y"}, {"nick": "สุมาอี้", "full": "เทพทวี ชูเกียรติวัฒนา", "first": "เทพทวี", "contact": "z.zumama (IG)", "msg": "-", "photo": "https://drive.google.com/open?id=1Z89ugE0o8mYlPpaINFy3aKr779ov8NhS", "food": "ไม่มี"}, {"nick": "หมวย", "full": "เขมจิรา จีนอ่ำ", "first": "เขมจิรา", "contact": "n0mu4y", "msg": "หมวยชอบกินอะไรก็ได้ที่มีชอคโกแลต ^^ + ขนมปังหมูหยอง 🥰🥰", "photo": "https://drive.google.com/open?id=1-2DtpyjgatK_l8M2F2Yj42c8j_TaWnc6", "food": "ไม่มี"}, {"nick": "ออกัส", "full": "ณัฐวรรธน์ อุทัยเสรี", "first": "ณัฐวรรธน์", "contact": "augnatt(IG)", "msg": "ง่วงอยากนอน", "photo": "https://drive.google.com/open?id=1DasSgjK125KRDZ0_XA_pWDq3wR0y94Rj", "food": "ไม่มี"}, {"nick": "อองรี", "full": "สกนธ์พล นาคเปรม", "first": "สกนธ์พล", "contact": "sakornphon08 (IG)", "msg": "ยังไม่รู้จะบอกอะไร", "photo": "https://drive.google.com/open?id=1QlqfuRmOwtXRBlGKxvn88y4z5oHmcxtS", "food": "ไม่มี"}, {"nick": "อาร์ม", "full": "ธีรวัฒน์ บุฒภักดิ์", "first": "ธีรวัฒน์", "contact": "armm._t (ig)", "msg": "ตีแบดมั้ยคับ🤓", "photo": "https://drive.google.com/open?id=15SW5BBBJlAdqtWY86IaGXNku54WI0OJK", "food": "ไม่มี"}, {"nick": "ไอซ์", "full": "รัฐศาสตร์ แสนคำ", "first": "รัฐศาสตร์", "contact": "rartsarrd_ (IG)", "msg": "หิวน้ำโค้กครับไม่ได้ก็ขอตัง", "photo": "https://drive.google.com/open?id=1ZmcvAlsSZzlQv9EqEQfXpOVUJiQ5uOLd", "food": "ไม่มี"}, {"nick": "ฮิวกี้", "full": "พัฒน์ธปกรณ์ สิเนห์ปารมี", "first": "พัฒน์ธปกรณ์", "contact": "ptpk_h(ig)", "msg": "อยากหาพี่แล้วคับ", "photo": "https://drive.google.com/open?id=1XAG0pA-7a6lDIsTaoJJbdOQT8Sai2G89", "food": "ไม่มี"}, {"nick": "Sydney", "full": "ศุภณัฐ มะเปี่ยม", "first": "ศุภณัฐ", "contact": "sm__sydney (IG)", "msg": "ชอบกินสาหร่ายมาชิตะ รส Spicy ค้าบ", "photo": "https://drive.google.com/open?id=1aYNYljxpD_xWb4q2PECfIBRJ5aCm379j", "food": "ไม่มี"}], "phi": [{"nick": "เกรท", "full": "พรรคนาวิน อันบุรี", "first": "พรรคนาวิน", "cap": 1, "hint": "ถามไอติม"}, {"nick": "ข้าวตั้ง", "full": "นิชาภา มาทิพย์", "first": "นิชาภา", "cap": 1, "hint": "A Virgo"}, {"nick": "เคน", "full": "กิติระพี โออนันต์", "first": "กิติระพี", "cap": 1, "hint": "เรื่องไม่ลับ รหัสooeske ข้างในใครจะรู้"}, {"nick": "จุ้ยเทียน", "full": "อริยธัช ธีรพิทยานนท์", "first": "อริยธัช", "cap": 1, "hint": "MAX33💰 คุณคือผู้โชคดีของวัน! ระบบขอมอบโบนัสฟรีสปิน 50 ครั้งให้คุณ แตกหนัก แตกจริง ยืนยันเบอร์รับเลย 👉 [https://tinyurl.com/3xsywsby]"}, {"nick": "เจ", "full": "นูรุต หวังตักวาดีน", "first": "นูรุต", "cap": 1, "hint": "อินโทรเวิร์ตตัวปลอม"}, {"nick": "เจ็ต", "full": "ธนวรรธน์ จุฑาภิรมย์พร", "first": "ธนวรรธน์", "cap": 1, "hint": "ไม่เคยโดนเรียน"}, {"nick": "เจแปน", "full": "กิตติศักดิ์ สีเมฆ", "first": "กิตติศักดิ์", "cap": 1, "hint": "ปลาดิบ"}, {"nick": "เจ้านาย", "full": "ชยางกูร กล่อมธง", "first": "ชยางกูร", "cap": 1, "hint": "ไม่ค่อยจะอยู่ ม."}, {"nick": "ซี", "full": "สิทธิ์พิพัชร กสิกรกรรม", "first": "สิทธิ์พิพัชร", "cap": 1, "hint": "ใส่เเว่น มีเพื่อนเยอะ ยืนเยอะ"}, {"nick": "ดริว", "full": "ภูมิพีรธัช ทัพกูล", "first": "ภูมิพีรธัช", "cap": 1, "hint": "the amazing spider-man skibidi dop dop yes yes 🙌"}, {"nick": "ดังเต้", "full": "ชิษณุพงศ์ กาฬภักดี", "first": "ชิษณุพงศ์", "cap": 1, "hint": "ชื่อเหมือนคนอิตาลี"}, {"nick": "ดา", "full": "ยลดา บารัมย์", "first": "ยลดา", "cap": 1, "hint": "เป็ด"}, {"nick": "ดี", "full": "ฮัมดี อาแว", "first": "ฮัมดี", "cap": 1, "hint": "คนดีศรีสยาม"}, {"nick": "ต้น", "full": "วศุรัฐ สิงขรณ์", "first": "วศุรัฐ", "cap": 2, "hint": "หนึ่งในดินแดง ตัวแรงซีพีอี"}, {"nick": "ตะวัน", "full": "ศิวฌาณม์ โตเหมือน", "first": "ศิวฌาณม์", "cap": 1, "hint": "ห้อง341"}, {"nick": "ต่างรัฐ", "full": "ต่างรัฐ กันทะมา", "first": "ต่างรัฐ", "cap": 1, "hint": "ไม่ใช่ประเทศไทย"}, {"nick": "ตาต้า", "full": "ธนกฤต ติยะวัฒน์วิทยา", "first": "ธนกฤต", "cap": 1, "hint": "01010100 01100001 01110100 01100001"}, {"nick": "แต้งค์", "full": "อชิระ นุ่นย้อย", "first": "อชิระ", "cap": 1, "hint": "ไอแอมฟายน์"}, {"nick": "ท็อป", "full": "พรชัย วรรณสุข", "first": "พรชัย", "cap": 1, "hint": "Cirro.Strato"}, {"nick": "ธิ้ว", "full": "กษิติธร พิทยาภรณ์", "first": "กษิติธร", "cap": 1, "hint": "คุณท่อ"}, {"nick": "นัตตี้", "full": "นันท์นภัส วิริยะวัฒนา", "first": "นันท์นภัส", "cap": 1, "hint": "🐿️🐿️🛶"}, {"nick": "นาโน", "full": "ภาสวิชญ์ สุขโข", "first": "ภาสวิชญ์", "cap": 1, "hint": "ผู้เรียกคืนทองคำ"}, {"nick": "เนย", "full": "นันท์นภัส ชินวัฒน์", "first": "นันท์นภัส", "cap": 2, "hint": "พี่มิใช่สิ้นไร้ไม้ตอก วันหนึ่งพี่ก็จะเป็นสะไภ้ รังเกียจเดียดฉันท์พี่ปานนี้ พี่ก็ลูกพระยานาหมื่น น้องจะให้พี่เงียบปากรึ"}, {"nick": "ไนฟ์", "full": "กฤตชัย ชมดี", "first": "กฤตชัย", "cap": 1, "hint": "🤏แค่นี้เอง"}, {"nick": "บรู๊ค", "full": "ภัทรวัฒน์ ตันหัน", "first": "ภัทรวัฒน์", "cap": 1, "hint": "ถ้าวันใดวันนึง เรามาม.เช้าๆเลยตอนช่วงเปิดเทอมเลย อาจจะเจอพี่บ้างเป็นปกติ มั้ง อยู่แถวห้องภาค ณ ตึกวิศวะคอมหลังสถานพยาบาล ปล. ชวนเล่นหมากฮอสได้ พี่เล่นบ่อย"}, {"nick": "บ๊ะจ่าง", "full": "วรวิชญ์ ธีรวัฒนเศรษฐ์", "first": "วรวิชญ์", "cap": 1, "hint": "EISWAPSC"}, {"nick": "เบสท์", "full": "บริวัฒน์ มาสน์สุวรรณ", "first": "บริวัฒน์", "cap": 2, "hint": "453145.0"}, {"nick": "โบอิ้ง", "full": "ปัณฑ์ธร ช่วยรอด", "first": "ปัณฑ์ธร", "cap": 1, "hint": "Grab เก็บโค้ดช้อปเสาร์ - อาทิตย์ลด 50% แซลมอนนอร์เวย์สด 200ก. ฿249* | ทำมื้อ พิเศษรับวันหยุดเลย! โปร 6.6 ลดเพิ่ม"}, {"nick": "ปริม", "full": "ปาริมา โรกุโต้", "first": "ปาริมา", "cap": 1, "hint": "•_• 👓"}, {"nick": "ปีย์", "full": "รมย์ธีรา ทองถิ่น", "first": "รมย์ธีรา", "cap": 2, "hint": "เกิด 2006"}, {"nick": "ปุณ", "full": "ณภัทร มณีศิลาสันต์", "first": "ณภัทร", "cap": 2, "hint": "อยู่ไม่ไหวๆ เฮ้ยอยู่ไม่ไหว"}, {"nick": "เป็นหนึ่ง", "full": "เทพปิติ จึงสุวดี", "first": "เทพปิติ", "cap": 1, "hint": "แว่นใหญ่ไหล่ยึก น้ำนิ่งไหลลึก"}, {"nick": "เปปเปอร์", "full": "กษิต์เดช จันทร์ชู", "first": "กษิต์เดช", "cap": 1, "hint": "เป็นชายผู้ใส่แว่น"}, {"nick": "เปรม", "full": "ธีรวิทย์ ไวทยวรรณ", "first": "ธีรวิทย์", "cap": 2, "hint": "รดน้ำแล้วโต อากาศร้อนไม่ควร"}, {"nick": "ผิงอัน", "full": "ธัชญา เธียรประดับโชค", "first": "ธัชญา", "cap": 1, "hint": "ปลอดภัย"}, {"nick": "ไผ่", "full": "ปภาวิน เหลืองพิกุลทอง", "first": "ปภาวิน", "cap": 1, "hint": "ok 25"}, {"nick": "ไผ่", "full": "กันตวิชญ์ บุญแก้ว", "first": "กันตวิชญ์", "cap": 1, "hint": "คนบ้านเดียวกันแค่มองตากันก็เข้าใจอยู่"}, {"nick": "พลอย", "full": "เบญญาภา ฐขวัญแก้ว", "first": "เบญญาภา", "cap": 2, "hint": "เคะกล้าม"}, {"nick": "พัชร์", "full": "วีราพัชร์ ศิริวัฒน์", "first": "วีราพัชร์", "cap": 1, "hint": "วัดเก่าขึ้นราทำอาหารด้วยทัพพี"}, {"nick": "พัศ", "full": "กนกพัฒน์ เปาจีน", "first": "กนกพัฒน์", "cap": 1, "hint": "เป็นเส้นๆ"}, {"nick": "พีช", "full": "นัทธพงศ์ ลำมะนิตย์", "first": "นัทธพงศ์", "cap": 1, "hint": "เล่นบอลบ่อยเป็นชีวิตจิตใจ"}, {"nick": "พุด", "full": "ฐีรชัย พรสุริยะศักดิ์", "first": "ฐีรชัย", "cap": 1, "hint": "ตึกภาคชั้นบนๆ ชื่อเก่า PRG"}, {"nick": "เฟม", "full": "พฤทธิ์ อัศวพัชระ", "first": "พฤทธิ์", "cap": 1, "hint": "ฝนแปดแดดสี่"}, {"nick": "แฟร้งค์", "full": "วีรพงษ์ ฮะภูริวัฒน์", "first": "วีรพงษ์", "cap": 1, "hint": "catch me if you can"}, {"nick": "โฟกัส", "full": "กรวิชญ์ อัศวเพิ่มพูลผล", "first": "กรวิชญ์", "cap": 1, "hint": "K"}, {"nick": "ภูมิ", "full": "กิตติภูมิ สุทธิเลิศ", "first": "กิตติภูมิ", "cap": 1, "hint": "สวัสดี"}, {"nick": "มาร์ค", "full": "ฐิติพัฒน์ พาแพง", "first": "ฐิติพัฒน์", "cap": 1, "hint": "พี่เคยลงกลุ่มเด็กโชว์พอร์ตมีหลายตา"}, {"nick": "มาวิน", "full": "อัครวินท์ ไหมพูล", "first": "อัครวินท์", "cap": 1, "hint": "คนอะไรตั้งชื่อไอจียาวจังเลย"}, {"nick": "มิว", "full": "ชุติธาร ธารมรรค", "first": "ชุติธาร", "cap": 2, "hint": "😱สุดคุ้ม❗️🌈✨️ซื้อ💸แพ้คเกจ🎫ปลดล็อคคำใบ้🔒ได้เรยวันนี้🎉ที่@#*!&#&*>%#$$*⚠️sold out😱❗️❗️❓️แร้วคับ🫪 😭ว้า แย่จังเรยน้าอัยตุวเร้กเบบี๋ของพรี่🫱🏻🍼🎀✨️"}, {"nick": "โมสต์", "full": "กฤตพร กิจสุภา", "first": "กฤตพร", "cap": 2, "hint": "เมะมาแล้วค้าบ"}, {"nick": "รัน", "full": "ณัฐพงษ์​ ภักดีวิบูลย์", "first": "ณัฐพงษ์​", "cap": 1, "hint": "กริยา"}, {"nick": "วิน", "full": "ธนกฤต จงวิไลเกษม", "first": "ธนกฤต", "cap": 2, "hint": "เกิดเป็นขุนแผนแดนสะตอ รักคนอ้อร้อ ก็เขากันดี ก็อยากหยุดพักลงสักที ที่หัวใจเธอ ใครว่าขุนแผนมีลวดลาย ขุนแผนแดนใต้ไม่หัวหมอ ใจรักเธอแล้วไม่ลอกอ ขอทางไปที.. ขุนแผนแดนสะตอ"}, {"nick": "ส้มโอ", "full": "วิรดา รัตตากร", "first": "วิรดา", "cap": 1, "hint": "พี่ยกกำลังสามเท่ากับวงเล็บพี่บวกสามทั้งหมดยกกำลังสองคูณ(ลอนหนึ่ง)หารศูนย์จุดหนึ่งแปดเจ็ดบวก(รูทศูนย์จุดศูนย์สี่ห้าเจ็ดเก้าหก คูณหนึ่งร้อยบวกหนึ่งร้อยเก้าสิบสามจุดหกบวกคอสหกร้อยสามสิบแปดพาย)"}, {"nick": "เหนือ", "full": "เตชสิทธิ์ บุษบก", "first": "เตชสิทธิ์", "cap": 1, "hint": "ไหรๆ"}, {"nick": "ออโต้", "full": "ปุญญพัฒน์ บุญหล้า", "first": "ปุญญพัฒน์", "cap": 1, "hint": "เกียร์"}, {"nick": "อาชิ", "full": "วชิรวิทย์ สุขวดี", "first": "วชิรวิทย์", "cap": 1, "hint": "1.0"}, {"nick": "อิคคิว", "full": "ศิวกร แพรกปาน", "first": "ศิวกร", "cap": 2, "hint": "Flat"}, {"nick": "อิน", "full": "ศรุตยา เรืองเสวียด", "first": "ศรุตยา", "cap": 2, "hint": "ชื่อเล่นพยางค์เดียว เล่นกีต้าร์ ไอจีมี underscore กับตัวเลข"}, {"nick": "ไอซ์", "full": "เขมณัฏฐ์ ตันสถาวีรัฐ", "first": "เขมณัฏฐ์", "cap": 1, "hint": "พี่เป็นผุ้ชายสุดหล่อ"}, {"nick": "ไอติม", "full": "นายติณณ์ ถมยา", "first": "ติณณ์", "cap": 1, "hint": "พี่ที่เบียวที่สุดในรุ่น"}]};
+
+// ---- stars ----
+const starBox=document.getElementById('stars');
+for(let i=0;i<50;i++){const s=document.createElement('span');
+  s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=Math.random()*3+'s';starBox.appendChild(s);}
+
+// ---- Google Drive photo url ----
+function driveImg(url){
+  if(!url) return null;
+  const m=url.match(/[-\w]{25,}/);
+  return m?('https://drive.google.com/thumbnail?id='+m[0]+'&sz=w400'):null;
+}
+function driveView(url){
+  const m=url&&url.match(/[-\w]{25,}/);
+  return m?('https://drive.google.com/file/d/'+m[0]+'/view'):url;
+}
+
+// ---- state ----
+let pool, phiPool, done;
+function init(){
+  pool=DATA.nong.map((n,i)=>i);          // indices of remaining nong
+  // expand phi by capacity
+  phiPool=[];
+  DATA.phi.forEach((p,i)=>{for(let k=0;k<(p.cap||1);k++)phiPool.push(i);});
+  shuffle(phiPool);
+  done=[];
+  render();
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+function render(){
+  document.getElementById('cTotal').textContent=DATA.nong.length;
+  document.getElementById('cDone').textContent=done.length;
+  document.getElementById('cRem').textContent=pool.length;
+  document.getElementById('drawBtn').disabled = pool.length===0;
+  const has=done.length>0;
+  document.getElementById('xlsxBtn').disabled=!has;
+  document.getElementById('csvBtn').disabled=!has;
+  document.getElementById('xlsxBtn').textContent='⬇️ ดาวน์โหลด Excel'+(has?` (${done.length})`:'');
+}
+
+// ---- reel build ----
+const reel=document.getElementById('reel');
+const SLOT_H=64;
+function buildReel(finalName){
+  reel.innerHTML='';
+  const names=DATA.nong.map(n=>n.first+' ('+n.nick+')');
+  const seq=[];
+  for(let i=0;i<28;i++) seq.push(names[Math.floor(Math.random()*names.length)]);
+  seq.push(finalName);
+  seq.forEach(nm=>{const d=document.createElement('div');d.className='slot';d.textContent=nm;reel.appendChild(d);});
+  return seq.length;
+}
+
+let spinning=false;
+function draw(){
+  if(spinning||pool.length===0)return;
+  spinning=true;
+  document.getElementById('drawBtn').disabled=true;
+  hideResult();
+  document.getElementById('idleMsg').style.display='none';
+  document.getElementById('centerLine').style.opacity='1';
+
+  // pick nong + phi
+  const pickPoolIdx=Math.floor(Math.random()*pool.length);
+  const nongIdx=pool[pickPoolIdx];
+  const nong=DATA.nong[nongIdx];
+  const phiIdx=phiPool.shift();
+  const phi=DATA.phi[phiIdx];
+  const finalName=nong.first+' ('+nong.nick+')';
+
+  const total=buildReel(finalName);
+  const stopY=-(total-1)*SLOT_H + (200/2 - SLOT_H/2); // center final slot
+  reel.style.transition='none';
+  reel.style.transform='translateY('+ (200/2 - SLOT_H/2) +'px)';
+  reel.getBoundingClientRect();
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  reel.style.transition=reduce?'none':'transform 2.6s cubic-bezier(.13,.9,.2,1)';
+  requestAnimationFrame(()=>{reel.style.transform='translateY('+stopY+'px)';});
+
+  const finish=()=>{
+    spinning=false;
+    pool.splice(pickPoolIdx,1);
+    done.push({nong,phi});
+    render();
+    showResult(nong,phi);
+    burst();
+    document.getElementById('drawBtn').disabled = pool.length===0;
+    document.getElementById('drawBtn').textContent = pool.length===0?'สุ่มครบทุกคนแล้ว 🎉':'🎲 สุ่มน้องคนถัดไป';
+  };
+  if(reduce){setTimeout(finish,200);}
+  else{reel.addEventListener('transitionend',finish,{once:true});}
+}
+
+function showResult(nong,phi){
+  const img=driveImg(nong.photo);
+  const foodOk = !nong.food || nong.food==='ไม่มี' || nong.food==='-';
+  const r=document.getElementById('result');
+  r.innerHTML=`
+    <div class="card">
+      <div class="pairline">
+        <span class="who nong"><span class="role">น้องรหัส</span>${esc(nong.first)} (${esc(nong.nick)})</span>
+        <span class="link">↔</span>
+        <span class="who phi"><span class="role">พี่รหัส</span>${esc(phi.first)} (${esc(phi.nick)})</span>
+      </div>
+      ${img?`<img class="photo" src="${img}" referrerpolicy="no-referrer"
+            onerror="this.replaceWith(fallback('${driveView(nong.photo)}'))">`
+          :`<div class="photo-fallback">ไม่มีรูป</div>`}
+      <div class="hintbox field">
+        <div class="label">คำใบ้พี่รหัส (น้องเอาไปตามหาพี่)</div>
+        <div class="val">${esc(phi.hint)||'—'}</div>
+      </div>
+      <div class="divider"></div>
+      <div class="field">
+        <div class="label">ช่องทางติดต่อน้อง</div>
+        <div class="val">${esc(nong.contact)||'—'}</div>
+      </div>
+      <div class="field">
+        <div class="label">สิ่งที่อยากบอกพี่รหัส</div>
+        <div class="val">${esc(nong.msg)||'—'}</div>
+      </div>
+      <div class="field">
+        <div class="label">ข้อจำกัดด้านอาหาร</div>
+        <div><span class="tag ${foodOk?'ok':''}">${esc(nong.food)||'ไม่มี'}</span></div>
+      </div>
+    </div>`;
+  r.classList.add('show');
+}
+window.fallback=function(viewUrl){
+  const d=document.createElement('div');d.className='photo-fallback';
+  d.innerHTML='โหลดรูปไม่ขึ้น<br><a href="'+viewUrl+'" target="_blank" style="color:var(--cyan)">เปิดใน Drive</a>';
+  return d;
+};
+function hideResult(){document.getElementById('result').classList.remove('show');}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// ---- confetti ----
+function burst(){
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce)return;
+  const box=document.getElementById('confetti');
+  const cols=['#ffcb57','#ff9d42','#46e0d0','#ff6b9d','#9d7bff'];
+  for(let i=0;i<60;i++){const c=document.createElement('i');
+    c.style.left=Math.random()*100+'%';
+    c.style.background=cols[i%cols.length];
+    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+    c.style.animationDelay=(Math.random()*.3)+'s';
+    box.appendChild(c);setTimeout(()=>c.remove(),3200);}
+}
+
+// ---- toast ----
+let tT;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1800);}
+
+// ---- minimal zip (store, no compression) + crc32 ----
+const _crcT=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=_crcT[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function strBytes(s){return new TextEncoder().encode(s);}
+function zip(files){ // files:[{name,data(Uint8Array)}]
+  const enc=[],cen=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+  files.forEach(f=>{
+    const nm=strBytes(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=[].concat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0));
+    enc.push(new Uint8Array(lh),nm,f.data);
+    const ch=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off));
+    cen.push(new Uint8Array(ch),nm);
+    off+=lh.length+nm.length+sz;
+  });
+  let cs=0;cen.forEach(a=>cs+=a.length);
+  const eo=[].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0));
+  const parts=[...enc,...cen,new Uint8Array(eo)];
+  let total=0;parts.forEach(p=>total+=p.length);
+  const out=new Uint8Array(total);let q=0;parts.forEach(p=>{out.set(p,q);q+=p.length;});
+  return out;
+}
+function xmlEsc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
+function colRef(i){let s='';i++;while(i){let m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26;}return s;}
+function sheetXml(headers,rows){
+  const all=[headers].concat(rows);
+  let body='';
+  all.forEach((r,ri)=>{
+    let cells='';
+    r.forEach((v,ci)=>{cells+=`<c r="${colRef(ci)}${ri+1}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;});
+    body+=`<row r="${ri+1}">${cells}</row>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`;
+}
+function makeXlsx(headers,rows,sheetName){
+  const files=[
+    {name:'[Content_Types].xml',data:strBytes(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`)},
+    {name:'_rels/.rels',data:strBytes(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)},
+    {name:'xl/workbook.xml',data:strBytes(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`)},
+    {name:'xl/_rels/workbook.xml.rels',data:strBytes(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`)},
+    {name:'xl/worksheets/sheet1.xml',data:strBytes(sheetXml(headers,rows))},
+  ];
+  return zip(files);
+}
+
+// ---- export ----
+const EXPORT_HEAD=['ลำดับ','ชื่อน้อง','คำใบ้พี่รหัส','ชื่อพี่รหัส','ช่องทางติดต่อ','สิ่งที่อยากบอกพี่ (ข้อจำกัดอาหาร)','รูปหน้าน้อง'];
+function tidyFood(f){return (!f||f==='-')?'ไม่มี':f;}
+function buildRows(){
+  return done.map((d,i)=>[
+    String(i+1),
+    d.nong.first+' ('+d.nong.nick+')',
+    d.phi.hint||'',
+    d.phi.first+' ('+d.phi.nick+')',
+    d.nong.contact||'',
+    (d.nong.msg||'')+' ('+tidyFood(d.nong.food)+')',
+    d.nong.photo||''
+  ]);
+}
+function stamp(){const d=new Date();const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+
+function exportXlsx(){
+  if(!done.length)return;
+  const bytes=makeXlsx(EXPORT_HEAD,buildRows(),'ผลการจับคู่');
+  dl(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
+     `ผลการจับคู่สายรหัส_CPE39_${stamp()}.xlsx`);
+  toast('บันทึก Excel แล้ว');
+}
+function exportCsv(){
+  if(!done.length)return;
+  const rows=buildRows();
+  const esc=v=>{v=(v==null?'':String(v));return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const csv=[EXPORT_HEAD.join(',')].concat(rows.map(r=>r.map(esc).join(','))).join('\r\n');
+  dl(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),
+     `ผลการจับคู่สายรหัส_CPE39_${stamp()}.csv`);
+  toast('บันทึก CSV แล้ว');
+}
+
+// ---- events ----
+document.getElementById('drawBtn').addEventListener('click',draw);
+document.getElementById('xlsxBtn').addEventListener('click',exportXlsx);
+document.getElementById('csvBtn').addEventListener('click',exportCsv);
+document.getElementById('xlsxBtn').addEventListener('click',exportXlsx);
+document.getElementById('csvBtn').addEventListener('click',exportCsv);
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(spinning)return;
+  if(!confirm('เริ่มสุ่มใหม่ทั้งหมด? ผลที่สุ่มไปแล้วจะหายนะ'))return;
+  reel.style.transition='none';reel.innerHTML='';
+  document.getElementById('centerLine').style.opacity='0';
+  document.getElementById('idleMsg').style.display='flex';
+  document.getElementById('drawBtn').textContent='🎲 สุ่มน้องคนถัดไป';
+  hideResult();init();toast('รีเซ็ตเรียบร้อย');
+});
+
+init();
+</script>
+</body>
+</html>

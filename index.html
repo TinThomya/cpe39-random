@@ -125,6 +125,35 @@ main{width:100%;max-width:520px;padding:14px 16px 40px;z-index:2;flex:1;display:
 .confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
 
+/* Status panel */
+.panel{margin-top:22px;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,var(--bg2),var(--card))}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;
+  user-select:none}
+.panel-head .title{font-family:'Chakra Petch';font-weight:700;font-size:15px;color:var(--ink)}
+.panel-head .chev{color:var(--muted);transition:transform .25s;font-size:13px}
+.panel.open .chev{transform:rotate(180deg)}
+.panel-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.panel.open .panel-body{max-height:2000px}
+.tabs{display:flex;gap:8px;padding:0 16px 12px}
+.tab{flex:1;padding:9px;border:1px solid var(--line);background:transparent;color:var(--muted);
+  border-radius:12px;font-family:'Chakra Petch';font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.tab.active{background:rgba(70,224,208,.12);color:var(--cyan);border-color:rgba(70,224,208,.35)}
+.list{padding:0 12px 14px;max-height:340px;overflow-y:auto}
+.li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;font-size:14px}
+.li+.li{border-top:1px solid var(--line)}
+.li .nm{flex:1;color:var(--ink)}
+.li .pair{color:var(--muted);font-size:12px}
+.li .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.li.matched .dot{background:var(--cyan)}
+.li.waiting .dot{background:var(--gold);box-shadow:0 0 8px rgba(255,203,87,.5)}
+.li.matched .nm{color:var(--muted)}
+.list-empty{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+.seg{display:flex;gap:6px;padding:2px 12px 10px;font-size:11px;color:var(--muted);
+  font-family:'Chakra Petch'}
+.seg .sw{display:inline-flex;align-items:center;gap:5px}
+.seg .dot{width:8px;height:8px;border-radius:50%}
+
 @media (prefers-reduced-motion:reduce){
   .reel{transition:none!important}.stars span{animation:none}
 }
@@ -166,6 +195,24 @@ main{width:100%;max-width:520px;padding:14px 16px 40px;z-index:2;flex:1;display:
     <button class="btn export ghost" id="csvBtn" disabled>ดาวน์โหลด CSV</button>
   </div>
   <button class="btn ghost" id="resetBtn">เริ่มสุ่มใหม่ทั้งหมด</button>
+
+  <div class="panel" id="panel">
+    <div class="panel-head" id="panelHead">
+      <span class="title">📋 รายการสถานะ</span>
+      <span class="chev">▼</span>
+    </div>
+    <div class="panel-body">
+      <div class="tabs">
+        <button class="tab active" id="tabNong">น้อง</button>
+        <button class="tab" id="tabPhi">พี่รหัส</button>
+      </div>
+      <div class="seg">
+        <span class="sw"><span class="dot" style="background:var(--gold)"></span>ยังไม่ถูกจับ</span>
+        <span class="sw"><span class="dot" style="background:var(--cyan)"></span>จับคู่แล้ว</span>
+      </div>
+      <div class="list" id="statusList"></div>
+    </div>
+  </div>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -195,9 +242,8 @@ function driveView(url){
 let pool, phiPool, done;
 function init(){
   pool=DATA.nong.map((n,i)=>i);          // indices of remaining nong
-  // expand phi by capacity
-  phiPool=[];
-  DATA.phi.forEach((p,i)=>{for(let k=0;k<(p.cap||1);k++)phiPool.push(i);});
+  // 1 ต่อ 1: พี่แต่ละคนลงกองครั้งเดียว (จับได้น้องคนเดียว ไม่ซ้ำ)
+  phiPool=DATA.phi.map((p,i)=>i);
   shuffle(phiPool);
   done=[];
   render();
@@ -213,6 +259,43 @@ function render(){
   document.getElementById('xlsxBtn').disabled=!has;
   document.getElementById('csvBtn').disabled=!has;
   document.getElementById('xlsxBtn').textContent='⬇️ ดาวน์โหลด Excel'+(has?` (${done.length})`:'');
+  renderStatus();
+}
+
+// ---- status panel ----
+let statusTab='nong';
+function renderStatus(){
+  const list=document.getElementById('statusList');
+  let html='';
+  if(statusTab==='nong'){
+    // map nong full -> partner phi
+    const byNong=new Map();
+    done.forEach(d=>byNong.set(d.nong.full,d.phi));
+    // matched first (เรียงตามลำดับที่จับ) แล้วตามด้วยที่ยังเหลือ
+    const matched=done.map(d=>({n:d.nong,p:d.phi}));
+    const waiting=pool.map(i=>({n:DATA.nong[i],p:null}));
+    const all=matched.concat(waiting);
+    all.forEach(({n,p})=>{
+      const cls=p?'matched':'waiting';
+      const pair=p?`↔ ${esc(p.first)} (${esc(p.nick)})`:'ยังไม่ถูกจับ';
+      html+=`<div class="li ${cls}"><span class="dot"></span><span class="nm">${esc(n.first)} (${esc(n.nick)})</span><span class="pair">${pair}</span></div>`;
+    });
+  }else{
+    // พี่: 1 ต่อ 1 — จับน้องแล้วหรือยัง
+    const partnerOf=new Map();
+    done.forEach(d=>partnerOf.set(d.phi.full,d.nong));
+    const taken=[],free=[];
+    DATA.phi.forEach(p=>{
+      (partnerOf.has(p.full)?taken:free).push({p,n:partnerOf.get(p.full)});
+    });
+    // ที่ยังว่างขึ้นก่อน แล้วตามด้วยที่จับแล้ว
+    free.concat(taken).forEach(({p,n})=>{
+      const cls=n?'matched':'waiting';
+      const pair = n?('↔ '+esc(n.first)+' ('+esc(n.nick)+')'):'ยังไม่ได้จับน้อง';
+      html+=`<div class="li ${cls}"><span class="dot"></span><span class="nm">${esc(p.first)} (${esc(p.nick)})</span><span class="pair">${pair}</span></div>`;
+    });
+  }
+  list.innerHTML=html||'<div class="list-empty">ยังไม่มีข้อมูล</div>';
 }
 
 // ---- reel build ----
@@ -419,6 +502,22 @@ function exportCsv(){
 document.getElementById('drawBtn').addEventListener('click',draw);
 document.getElementById('xlsxBtn').addEventListener('click',exportXlsx);
 document.getElementById('csvBtn').addEventListener('click',exportCsv);
+
+document.getElementById('panelHead').addEventListener('click',()=>{
+  document.getElementById('panel').classList.toggle('open');
+});
+document.getElementById('tabNong').addEventListener('click',()=>{
+  statusTab='nong';
+  document.getElementById('tabNong').classList.add('active');
+  document.getElementById('tabPhi').classList.remove('active');
+  renderStatus();
+});
+document.getElementById('tabPhi').addEventListener('click',()=>{
+  statusTab='phi';
+  document.getElementById('tabPhi').classList.add('active');
+  document.getElementById('tabNong').classList.remove('active');
+  renderStatus();
+});
 document.getElementById('xlsxBtn').addEventListener('click',exportXlsx);
 document.getElementById('csvBtn').addEventListener('click',exportCsv);
 document.getElementById('resetBtn').addEventListener('click',()=>{
